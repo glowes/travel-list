@@ -1,30 +1,18 @@
 import { useState } from "react";
 
-const initialItems = [
-  { id: 1, description: "Passports", quantity: 2, packed: false },
-  { id: 2, description: "Socks", quantity: 12, packed: false },
-  { id: 3, description: "Charger", quantity: 12, packed: true },
-];
-
-export default function App() {
-  return (
-    <div>
-      <Logo />
-      <Form />
-      <PackingList />
-      <Stats />
-    </div>
-  );
-}
-
-function Logo() {
-  return <h1>🌴Far Away👜</h1>;
-}
-
-function Form() {
+export default function Form({ onAddItems }) {
   //controlled Elements ---> basicamente criamos um state que se atualiza a cada mudança no input , ficando com o ultimo input
   const [description, setDescription] = useState("");
   const [optionValue, setOptionValue] = useState(1);
+
+  //variable to use in order to render the ui using the new item/description set in the input
+  //to pass the new values to the PackingList component data must come from the parent(APP) not his simblings.
+  //const [items, setItems] = useState([]);
+  /* this function will be received as a props now
+  function handleAddItems(item) {
+    setItems((items) => [...items, item]); //we cant do push (change an state variable, we must set it by creating new value)
+  }
+*/
 
   function handleSubmit(e) {
     e.preventDefault(); //previne a pagina de recarregar a cada submite, para funcionar como uma single page application
@@ -36,6 +24,9 @@ function Form() {
     const newItem = { description, optionValue, packed: false, id: Date.now() };
     //get values from the form:
     console.log(newItem);
+
+    //add new item
+    onAddItems(newItem);
 
     //after the processing , make the input fields back to normal
     setDescription("");
@@ -66,36 +57,5 @@ function Form() {
       />
       <button>Add</button>
     </form>
-  );
-}
-
-function PackingList() {
-  return (
-    <div className="list">
-      <ul>
-        {initialItems.map((item) => (
-          <Item item={item} key={item.id} />
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function Item({ item }) {
-  return (
-    <li>
-      <span style={item.packed ? { textDecoration: "line-through" } : {}}>
-        {item.quantity} {item.description}
-      </span>
-      <button>🚫</button>
-    </li>
-  );
-}
-
-function Stats() {
-  return (
-    <footer className="stats">
-      <em>👜You have X item on your list, and you already packed X (X%)</em>
-    </footer>
   );
 }
